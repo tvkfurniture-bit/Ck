@@ -9,8 +9,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
-  Truck,
-  XCircle
+  Truck
 } from 'lucide-react';
 import { formatDateTime, formatInr } from '../../config/appConfig';
 import { useAuth } from '../../context/AuthContext';
@@ -20,7 +19,6 @@ import { AppShellLayout } from '../../components/layout/Layouts';
 import {
   Badge,
   Button,
-  Card,
   DataTable,
   EmptyState,
   InputField,
