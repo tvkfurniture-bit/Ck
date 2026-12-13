@@ -122,7 +122,7 @@ describe('Cloud Kitchen 360° — Deterministic Costing & Financial Suite', () =
 
 describe('Cloud Kitchen 360° — Security, CSV & Free Integration Builders', () => {
   it('neutralizes CSV/Sheet formula injection payloads', () => {
-    expect(sanitizeCsvCell('=CMD("calc")')).toBe("'=CMD(\"calc\")".replace(/(.+)/, '"$1"').replace(/""/g, '""'));
+    expect(sanitizeCsvCell('=CMD("calc")')).toBe('"\'=CMD(""calc"")"');
     expect(sanitizeCsvCell('+SUM(A1:A2)')).toBe("'+SUM(A1:A2)");
     expect(sanitizeCsvCell('@IMPORTXML')).toBe("'@IMPORTXML");
     expect(sanitizeCsvCell('Paneer Tikka')).toBe('Paneer Tikka');
