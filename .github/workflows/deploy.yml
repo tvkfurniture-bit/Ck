@@ -18,12 +18,26 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Detect frontend directory
+        id: detect
+        shell: bash
+        run: |
+          if [ -f "frontend/package.json" ]; then
+            echo "dir=frontend" >> "$GITHUB_OUTPUT"
+            echo "Detected frontend/package.json"
+          elif [ -f "package.json" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+            echo "Detected root package.json"
+          else
+            echo "::error::Missing package.json! Commit your generated frontend files (e.g. frontend/package.json, frontend/vite.config.ts, frontend/src/...) to branch 'main' first."
+            echo "Current files in repository root:"
+            ls -la
+            exit 1
+          fi
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -31,12 +45,15 @@ jobs:
           node-version: '20'
 
       - name: Install frontend dependencies
+        working-directory: ${{ steps.detect.outputs.dir }}
         run: npm install --no-audit --no-fund
 
       - name: Run automated unit tests
+        working-directory: ${{ steps.detect.outputs.dir }}
         run: npm test
 
       - name: Build production static bundle
+        working-directory: ${{ steps.detect.outputs.dir }}
         env:
           VITE_GAS_API_URL: ${{ vars.VITE_GAS_API_URL }}
         run: npm run build
@@ -47,7 +64,7 @@ jobs:
       - name: Upload dist artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist
+          path: ${{ steps.detect.outputs.dir }}/dist
 
   deploy:
     environment:
